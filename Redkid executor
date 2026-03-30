@@ -1,0 +1,167 @@
+--[[
+    Script: RedKid Executor UI (Full System)
+    Author: redkid (TikTok)
+    Color Theme: Black & Red (Customizable)
+]]
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Sidebar = Instance.new("Frame")
+local ContentFrame = Instance.new("Frame")
+local UICorner = Instance.new("UICorner")
+
+-- Thiết lập GUI chính
+ScreenGui.Name = "RedKidExecutor"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Menu Chính
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 500, 0, 300)
+MainFrame.Active = true
+MainFrame.Draggable = true 
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+
+-- Khung nội dung (Nơi hiển thị các Tab)
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Parent = MainFrame
+ContentFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ContentFrame.Position = UDim2.new(0.02, 0, 0.05, 0)
+ContentFrame.Size = UDim2.new(0, 420, 0, 250)
+Instance.new("UICorner", ContentFrame)
+
+-- Cột dọc bên phải (Sidebar)
+Sidebar.Name = "Sidebar"
+Sidebar.Parent = MainFrame
+Sidebar.BackgroundColor3 = Color3.fromRGB(25, 0, 0)
+Sidebar.Position = UDim2.new(0.88, 0, 0, 0)
+Sidebar.Size = UDim2.new(0, 60, 1, 0)
+Instance.new("UICorner", Sidebar)
+
+-- Hàm dọn dẹp ContentFrame để chuyển Tab
+local function ClearContent()
+    for _, v in pairs(ContentFrame:GetChildren()) do
+        if not v:IsA("UICorner") then v:Destroy() end
+    end
+end
+
+--- 1. TAB ĐÁM MÂY (SEARCH SCRIPTBLOX) ---
+local CloudBtn = Instance.new("TextButton", Sidebar)
+CloudBtn.Text = "☁️"
+CloudBtn.Size = UDim2.new(0, 40, 0, 40)
+CloudBtn.Position = UDim2.new(0.15, 0, 0.05, 0)
+CloudBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+Instance.new("UICorner", CloudBtn)
+
+CloudBtn.MouseButton1Click:Connect(function()
+    ClearContent()
+    local SearchBox = Instance.new("TextBox", ContentFrame)
+    SearchBox.PlaceholderText = "Tìm trên ScriptBlox..."
+    SearchBox.Size = UDim2.new(0.9, 0, 0, 35)
+    SearchBox.Position = UDim2.new(0.05, 0, 0.02, 0)
+    SearchBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    SearchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", SearchBox)
+
+    local ResultScroll = Instance.new("ScrollingFrame", ContentFrame)
+    ResultScroll.Size = UDim2.new(0.95, 0, 0.75, 0)
+    ResultScroll.Position = UDim2.new(0.025, 0, 0.2, 0)
+    ResultScroll.BackgroundTransparency = 1
+    ResultScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    local Layout = Instance.new("UIListLayout", ResultScroll)
+    Layout.Padding = UDim.new(0, 5)
+
+    SearchBox.FocusLost:Connect(function(enter)
+        if enter then
+            local res = game:HttpGet("https://scriptblox.com/api/script/search?q="..SearchBox.Text:gsub(" ","%%20"))
+            local data = game:GetService("HttpService"):JSONDecode(res)
+            for _, v in pairs(ResultScroll:GetChildren()) do if v:IsA("Frame") then v:Destroy() end end
+            for _, info in pairs(data.result.scripts) do
+                local Card = Instance.new("Frame", ResultScroll)
+                Card.Size = UDim2.new(1, -10, 0, 45)
+                Card.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+                Instance.new("UICorner", Card)
+                local T = Instance.new("TextLabel", Card)
+                T.Text = info.title; T.Size = UDim2.new(0.7,0,1,0); T.TextColor3 = Color3.fromRGB(255,50,50); T.BackgroundTransparency=1
+                local B = Instance.new("TextButton", Card)
+                B.Text = "RUN"; B.Size = UDim2.new(0,60,0,30); B.Position = UDim2.new(0.8,0,0.15,0); B.BackgroundColor3 = Color3.fromRGB(180,0,0)
+                B.MouseButton1Click:Connect(function() loadstring(info.script)() end)
+            end
+        end
+    end)
+end)
+
+--- 2. TAB TAY CẦM (EXECUTOR - DÁN CODE) ---
+local ExecBtn = Instance.new("TextButton", Sidebar)
+ExecBtn.Text = "🎮"
+ExecBtn.Size = UDim2.new(0, 40, 0, 40)
+ExecBtn.Position = UDim2.new(0.15, 0, 0.25, 0)
+ExecBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Instance.new("UICorner", ExecBtn)
+
+ExecBtn.MouseButton1Click:Connect(function()
+    ClearContent()
+    local Editor = Instance.new("TextBox", ContentFrame)
+    Editor.PlaceholderText = "-- Dán script của bạn vào đây..."
+    Editor.Size = UDim2.new(0.95, 0, 0.7, 0)
+    Editor.Position = UDim2.new(0.025, 0, 0.05, 0)
+    Editor.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    Editor.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Editor.ClearTextOnFocus = false; Editor.MultiLine = true; Editor.TextXAlignment = 0; Editor.TextYAlignment = 0
+    Instance.new("UICorner", Editor)
+
+    local RunCode = Instance.new("TextButton", ContentFrame)
+    RunCode.Text = "EXECUTE"; RunCode.Size = UDim2.new(0, 100, 0, 40); RunCode.Position = UDim2.new(0.025, 0, 0.8, 0)
+    RunCode.BackgroundColor3 = Color3.fromRGB(200, 0, 0); RunCode.TextColor3 = Color3.fromRGB(255,255,255)
+    Instance.new("UICorner", RunCode)
+    RunCode.MouseButton1Click:Connect(function() loadstring(Editor.Text)() end)
+
+    local ClearCode = Instance.new("TextButton", ContentFrame)
+    ClearCode.Text = "CLEAR"; ClearCode.Size = UDim2.new(0, 100, 0, 40); ClearCode.Position = UDim2.new(0.3, 0, 0.8, 0)
+    ClearCode.BackgroundColor3 = Color3.fromRGB(50, 50, 50); ClearCode.TextColor3 = Color3.fromRGB(255,255,255)
+    Instance.new("UICorner", ClearCode)
+    ClearCode.MouseButton1Click:Connect(function() Editor.Text = "" end)
+end)
+
+--- 3. TAB CÀI ĐẶT (SETTINGS & COLOR) ---
+local SettingsBtn = Instance.new("TextButton", Sidebar)
+SettingsBtn.Text = "⚙️"
+SettingsBtn.Size = UDim2.new(0, 40, 0, 40)
+SettingsBtn.Position = UDim2.new(0.15, 0, 0.45, 0)
+SettingsBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Instance.new("UICorner", SettingsBtn)
+
+SettingsBtn.MouseButton1Click:Connect(function()
+    ClearContent()
+    local Title = Instance.new("TextLabel", ContentFrame)
+    Title.Text = "CÀI ĐẶT GIAO DIỆN"; Title.Size = UDim2.new(1,0,0.2,0); Title.TextColor3 = Color3.fromRGB(255,255,255); Title.BackgroundTransparency = 1
+
+    local RedBtn = Instance.new("TextButton", ContentFrame)
+    RedBtn.Text = "Đỏ RedKid"; RedBtn.Position = UDim2.new(0.05,0,0.3,0); RedBtn.Size = UDim2.new(0.4,0,0.2,0); RedBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+    RedBtn.MouseButton1Click:Connect(function() Sidebar.BackgroundColor3 = Color3.fromRGB(30,0,0); MainFrame.BackgroundColor3 = Color3.fromRGB(15,15,15) end)
+
+    local BlueBtn = Instance.new("TextButton", ContentFrame)
+    BlueBtn.Text = "Xanh Dương"; BlueBtn.Position = UDim2.new(0.55,0,0.3,0); BlueBtn.Size = UDim2.new(0.4,0,0.2,0); BlueBtn.BackgroundColor3 = Color3.fromRGB(0,0,200)
+    BlueBtn.MouseButton1Click:Connect(function() Sidebar.BackgroundColor3 = Color3.fromRGB(0,0,30); MainFrame.BackgroundColor3 = Color3.fromRGB(10,10,15) end)
+end)
+
+--- 4. NÚT ĐÓNG / MỞ ---
+local ExitBtn = Instance.new("TextButton", Sidebar)
+ExitBtn.Text = "🚪"; ExitBtn.Size = UDim2.new(0, 40, 0, 40); ExitBtn.Position = UDim2.new(0.15, 0, 0.85, 0); ExitBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+Instance.new("UICorner", ExitBtn)
+
+local OpenBtn = Instance.new("TextButton", ScreenGui)
+OpenBtn.Visible = false; OpenBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0); OpenBtn.Size = UDim2.new(0, 50, 0, 50); OpenBtn.Position = UDim2.new(0.05, 0, 0.5, 0)
+OpenBtn.Text = "RK"; OpenBtn.TextColor3 = Color3.fromRGB(255, 255, 255); Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(1, 0)
+
+ExitBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false; OpenBtn.Visible = true end)
+OpenBtn.MouseButton1Click:Connect(function() MainFrame.Visible = true; OpenBtn.Visible = false end)
+
+-- FPS Label
+local Stats = Instance.new("TextLabel", MainFrame)
+Stats.Size = UDim2.new(1,0,0,20); Stats.Position = UDim2.new(0,0,0.9,0); Stats.BackgroundTransparency = 1; Stats.TextColor3 = Color3.fromRGB(255,0,0)
+spawn(function() while wait(1) do Stats.Text = "FPS: "..math.floor(workspace:GetRealPhysicsFPS()).." | Players: "..#game.Players:GetPlayers() end end)
+
